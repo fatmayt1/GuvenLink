@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}GuvenLink | URL Kontrol{% endblock %}
+{% block content %}
+<div id="page" class="page">
+    <div class="sol">
+        <section class="hero">
+            <img class="hero-logo" src="{{ url_for('static', filename='logo.png') }}" alt="GuvenLink logosu">
+            <h1>GuvenLink</h1>
+            <p class="hero-text">URL'nin güvenli olup olmadığını kontrol edin.</p>
+
+            <form id="url-form" class="arama">
+                <div class="kutu">
+                    <input id="url-input" type="text" placeholder=" " autocomplete="off">
+                    <label for="url-input">URL</label>
+                </div>
+                <button id="submit-btn" type="submit">Kontrol Et</button>
+            </form>
+            <p id="form-error" class="hata" hidden></p>
+        </section>
+
+        <section id="result" class="kart" hidden>
+            <h2>Sonuç</h2>
+            <p id="result-label" class="sonuc"></p>
+            <p id="result-prob"></p>
+            <p id="result-url" class="soluk"></p>
+            <p id="site-known" hidden></p>
+            <p id="site-warning" class="uyari" hidden></p>
+            <p id="site-history" class="soluk"></p>
+            <div class="ayrac"></div>
+            <div class="geri-bildirim">
+                <span>Bu tahmin doğru mu?</span>
+                <button type="button" class="kucuk" data-feedback="correct">Doğru</button>
+                <button type="button" class="kucuk" data-feedback="incorrect">Yanlış</button>
+                <span id="feedback-msg" class="soluk"></span>
+            </div>
+        </section>
+    </div>
+
+    <aside id="community" class="sag" hidden>
+        <div class="kart">
+            <h2>Kullanıcı yorumları</h2>
+            <p id="review-summary" class="soluk"></p>
+            <ul id="review-list" class="yorumlar"></ul>
+        </div>
+        <div class="kart">
+            <h2>Not bırak</h2>
+            <form id="review-form">
+                <select id="review-rating">
+                    <option value="">Puan seçin (1-5)</option>
+                    <option value="5">5 - Çok güvenilir</option>
+                    <option value="4">4 - Güvenilir</option>
+                    <option value="3">3 - Emin değilim</option>
+                    <option value="2">2 - Şüpheli</option>
+                    <option value="1">1 - Sahte</option>
+                </select>
+                <textarea id="review-comment" maxlength="500" rows="3" placeholder="Yorumunuz (isteğe bağlı)"></textarea>
+                <button id="review-btn" type="submit">Gönder</button>
+                <p id="review-msg" class="soluk"></p>
+            </form>
+        </div>
+    </aside>
+</div>
+{% endblock %}
