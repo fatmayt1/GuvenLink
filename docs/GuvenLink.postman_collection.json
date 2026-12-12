@@ -1,0 +1,506 @@
+{
+	"info": {
+		"_postman_id": "e6fc1aac-b4fb-4f8f-a56a-b0fefba24376",
+		"name": "GuvenLink API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "60743303",
+		"_collection_link": "https://go.postman.co/collection/60743303-e6fc1aac-b4fb-4f8f-a56a-b0fefba24376?source=collection_link"
+	},
+	"item": [
+		{
+			"name": "Health",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/health",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"health"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"200 OK döndü\", () => pm.response.to.have.status(200));",
+							"pm.test(\"status ok\", () => pm.expect(pm.response.json().status).to.eql(\"ok\"));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Tahmin - Şüpheli URL",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"201 Created döndü\", () => pm.response.to.have.status(201));",
+							"pm.collectionVariables.set(\"prediction_id\", pm.response.json().id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"url\": \"http://paypal.com.secure-login.verify-account.xyz/signin\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/predictions",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"predictions"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Tahmin - Güvenilir URL",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"201 Created döndü\", () => pm.response.to.have.status(201));",
+							"pm.test(\"Etiket geldi\", () => pm.expect(pm.response.json().predicted_label).to.be.oneOf([\"phishing\", \"legitimate\"]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"url\": \"https://www.wikipedia.org\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/predictions",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"predictions"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Tahmin - Hatalı istek",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"400 Bad Request döndü\", () => pm.response.to.have.status(400));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/predictions",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"predictions"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Tek tahmin",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/predictions/{{prediction_id}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"predictions",
+						"{{prediction_id}}"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"200 OK döndü\", () => pm.response.to.have.status(200));",
+							"pm.test(\"Doğru kayıt döndü\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"prediction_id\"))));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Geri bildirim",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"200 OK döndü\", () => pm.response.to.have.status(200));",
+							"pm.test(\"Geri bildirim kaydedildi\", () => pm.expect(pm.response.json().feedback).to.be.oneOf([\"correct\", \"incorrect\"]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"feedback\": \"correct\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/predictions/{{prediction_id}}/feedback",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"predictions",
+						"{{prediction_id}}",
+						"feedback"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Benzer site uyarısı",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"201 Created döndü\", () => pm.response.to.have.status(201));",
+							"pm.test(\"vakifbank.com.tr önerildi\", () => pm.expect(pm.response.json().site.lookalike.domain).to.eql(\"vakifbank.com.tr\"));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/predictions",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"predictions"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"url\": \"http://vakif-bank.com\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Yorum ekle",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"201 Created döndü\", () => pm.response.to.have.status(201));",
+							"pm.test(\"Puan kaydedildi\", () => pm.expect(pm.response.json().rating).to.eql(1));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/sites/vakif-bank.com/reviews",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"sites",
+						"vakif-bank.com",
+						"reviews"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"rating\": 1, \"comment\": \"Banka sitesine benziyor ama adresi farklı, dikkat edin.\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Yorum - Hatalı puan",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"400 Bad Request döndü\", () => pm.response.to.have.status(400));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/sites/vakif-bank.com/reviews",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"sites",
+						"vakif-bank.com",
+						"reviews"
+					]
+				},
+				"body": {
+					"mode": "raw",
+					"raw": "{\"rating\": 7}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Site bilgisi",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"200 OK döndü\", () => pm.response.to.have.status(200));",
+							"pm.test(\"Yorum sayısı geldi\", () => pm.expect(pm.response.json().rating.count).to.be.at.least(1));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/sites/vakif-bank.com",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"sites",
+						"vakif-bank.com"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Tahmin listesi",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/predictions?source=live&limit=10",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"predictions"
+					],
+					"query": [
+						{
+							"key": "source",
+							"value": "live"
+						},
+						{
+							"key": "limit",
+							"value": "10"
+						}
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"200 OK döndü\", () => pm.response.to.have.status(200));",
+							"pm.test(\"Liste döndü\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Olmayan tahmin",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/predictions/999999",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"predictions",
+						"999999"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"404 Not Found döndü\", () => pm.response.to.have.status(404));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "İstatistik",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/stats",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"stats"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"200 OK döndü\", () => pm.response.to.have.status(200));",
+							"pm.test(\"live_total alanı var\", () => pm.expect(pm.response.json()).to.have.property(\"live_total\"));"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Modeller",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/models",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"models"
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test(\"200 OK döndü\", () => pm.response.to.have.status(200));",
+							"pm.test(\"4 model çalıştırması var\", () => pm.expect(pm.response.json().runs.length).to.be.at.least(4));"
+						]
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:5000/api/v1"
+		},
+		{
+			"key": "prediction_id",
+			"value": ""
+		}
+	]
+}
