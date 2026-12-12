@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16
+    container_name: guvenlink-db
+    environment:
+      POSTGRES_USER: guvenlink
+      POSTGRES_PASSWORD: guvenlink123
+      POSTGRES_DB: guvenlink
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - guvenlink-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U guvenlink -d guvenlink"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  web:
+    build: .
+    container_name: guvenlink-web
+    environment:
+      DB_URL: postgresql+psycopg2://guvenlink:guvenlink123@db:5432/guvenlink
+      MODEL_PATH: /app/models/model.pkl
+    ports:
+      - "5000:5000"
+    volumes:
+      - guvenlink-models:/app/models
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  guvenlink-data:
+  guvenlink-models:
