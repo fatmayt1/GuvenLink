@@ -16,6 +16,8 @@ Veri PostgreSQL de tutuluyor ve model veriyi veritabanından çekerek eğitiliyo
  10.12.2026  Tranco listesiyle benzer site kontrolü eklendi. Rapor olusturma asamasi.
  13.12.2026 Proje githuba eklendi.
  14.12.2026 Rapor tamamlandi.
+ 15.12.Youtube videosu yüklendi
+ 16.12.2026 Teslim edildi.
 
 # Veri seti
 
